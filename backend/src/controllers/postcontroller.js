@@ -1,0 +1,90 @@
+import { Post } from "../models/post.js";
+
+//Create a post
+const createPost = async (req, res) => {
+    try {
+        const { name, description, age} = req.body;
+
+        if(!name || !description || !age){
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+        const post = await Post.create({name, description, age});
+
+        res.status(201).json({
+            message: "Post created succesfully",
+            post
+        })
+        
+    } catch (error) {
+        res.status(500).json({
+            message: 'Internal server error'
+        })
+    }
+}
+
+//read all posts
+const getPosts = async (req, res) => {
+    try {
+        const posts = await Post.find()
+        res.status(200).json(posts)
+    } catch (error) {
+        res.status(500).json({
+            message: 'Internal server error'
+        })
+    }
+}
+
+const updatePosts = async (req, res) => {
+    try {
+        //user not giving empty data
+        if(Object.keys(req.body).length === 0){
+            res.status(400).json({
+                message: 'no data provided for update'
+            });
+        }
+
+        const post = await Post.findByIdAndUpdate(req.params.id, req.body, {new: true})
+
+        if(!post){
+            return res.status(404).json({
+                message: 'Post not found'
+            })
+        };
+
+        res.status(200).json({
+            message: 'post updated successfully', post
+        })
+    } catch (error) {
+        res.status(500).json({
+            message: 'Internal server error', post
+        })
+    }
+}
+
+const deletePost = async (req, res) => {
+    try {
+        const deleted = await Post.findByIdAndDelete(req.params.id)
+
+        if(!deleted){
+            return res.status(404).json({
+                message: 'Post not found'
+            })
+        }
+
+        res.status(200).json({message: 'Post deleted'})
+    } catch (error) {
+        res.status(500).json({
+            message: 'Internal server error'
+        })
+    }
+}
+
+
+export{
+    createPost,
+    getPosts,
+    updatePosts,
+    deletePost
+};
